@@ -1,7 +1,7 @@
 package Programs;
 import java.sql.*;
 
-public class b5 {
+public class c1 {
     public static void main(String args[]) {
         try {
             Class.forName("org.postgresql.Driver");
