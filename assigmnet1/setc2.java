@@ -1,44 +1,39 @@
-package Programs;
+
 import java.sql.*;
 
-public class b5 {
-    public static void main(String args[]) {
-        try {
+class EmployeeNotInvestor
+{
+    public static void main(String args[])
+    {
+        try
+        {
             Class.forName("org.postgresql.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:postgresql://localhost/tybcs",
-                "postgres", "");
-
-            con.setAutoCommit(false);
+                "jdbc:postgresql://localhost:5432/college",
+                "postgres",
+                "password"
+            );
 
             Statement st = con.createStatement();
 
-            // First Record
-            st.executeUpdate(
-                "INSERT INTO student VALUES(1,'Rahul',85)");
+            String sql = "SELECT empname FROM EMP " +
+                         "WHERE empname NOT IN " +
+                         "(SELECT invname FROM INVESTOR)";
 
-            con.commit();
-            System.out.println("First Record Inserted");
+            ResultSet rs = st.executeQuery(sql);
 
-            // Second Record
-            st.executeUpdate(
-                "INSERT INTO student VALUES(2,'Priya',92)");
+            System.out.println("Employees who are not investors:");
 
-            int marks = 92;
-
-            if(marks == 92) {
-                con.rollback();
-                System.out.println("Second Record Rollback");
-            }
-            else {
-                con.commit();
-                System.out.println("Second Record Inserted");
+            while(rs.next())
+            {
+                System.out.println(rs.getString("empname"));
             }
 
             con.close();
         }
-        catch(Exception e) {
+        catch(Exception e)
+        {
             System.out.println(e);
         }
     }
