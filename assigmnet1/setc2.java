@@ -1,39 +1,46 @@
 
 import java.sql.*;
 
-class EmployeeNotInvestor
-{
-    public static void main(String args[])
-    {
-        try
-        {
-            Class.forName("org.postgresql.Driver");
-
+public class c2 {
+    public static void main(String[] args) {
+        try {
             Connection con = DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/college",
+                "jdbc:postgresql://localhost:5432/postgres",
                 "postgres",
-                "password"
+                "root"
             );
+
+            con.setAutoCommit(false);
 
             Statement st = con.createStatement();
 
-            String sql = "SELECT empname FROM EMP " +
-                         "WHERE empname NOT IN " +
-                         "(SELECT invname FROM INVESTOR)";
+            
+            st.executeUpdate(
+                "INSERT INTO Employee VALUES (101, 'Rahul', 25000)"
+            );
+            System.out.println("Record inserted successfully.");
 
-            ResultSet rs = st.executeQuery(sql);
+            
+            Savepoint sp = con.setSavepoint("SP1");
+            System.out.println("Savepoint created.");
 
-            System.out.println("Employees who are not investors:");
+            
+            st.executeUpdate(
+                "UPDATE Employee SET salary = 30000 WHERE empid = 101"
+            );
+            System.out.println("Record updated successfully.");
 
-            while(rs.next())
-            {
-                System.out.println(rs.getString("empname"));
-            }
+            
+            con.rollback(sp);
+            System.out.println("Rollback to savepoint successful.");
+
+            
+            con.commit();
+            System.out.println("Transaction committed.");
 
             con.close();
         }
-        catch(Exception e)
-        {
+        catch (Exception e) {
             System.out.println(e);
         }
     }
